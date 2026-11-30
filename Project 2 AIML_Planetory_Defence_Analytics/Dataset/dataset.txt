@@ -1,0 +1,4 @@
+Dataset Size & Structure
+Dataset Source:  https://drive.google.com/file/d/1yiXEPQl7zGZ592AJT4Hm4cp3oW406dxV/view?usp=sharing
+Shape: 958,524 rows x 45 columns
+Format: one row per catalogued asteroid
