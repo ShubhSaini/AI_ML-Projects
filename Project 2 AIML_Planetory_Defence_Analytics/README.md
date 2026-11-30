@@ -135,7 +135,7 @@ Project_2 - Planetary Defense Analytics/
 │   └── pha_dataset.csv
 │
 ├── assets/
-│   ├── img1
+│   ├── homepage
 │   └── img2
 │
 ├── .streamlit/
@@ -151,7 +151,7 @@ Project_2 - Planetary Defense Analytics/
 ### 1. Clone the repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone <https://github.com/ShubhSaini/AI_ML-Projects/tree/main>
 cd "Project_2 - Planetary Defense Analytics"
 ```
 
