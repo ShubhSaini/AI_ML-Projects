@@ -1,1 +1,2 @@
 *.joblib filter=lfs diff=lfs merge=lfs -text
+Project[[:space:]]3[[:space:]]AIML_AutoScope/Code/autoscope_artifacts.pkl filter=lfs diff=lfs merge=lfs -text
