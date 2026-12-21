@@ -1,0 +1,484 @@
+# AutoScope: Mapping the UK Used Car Market Using Clustering and Dimensionality Reduction
+
+## 1. Project Overview
+
+AutoScope is a machine learning project developed to analyse the UK used-car market, estimate vehicle prices, and identify groups of cars with similar characteristics.
+
+The project uses historical used-car listing data containing information about vehicle brand, model, manufacturing year, mileage, transmission, fuel type, road tax, fuel efficiency, engine size, and selling price.
+
+The project combines regression, clustering, and dimensionality reduction techniques to understand the used-car market from different perspectives.
+
+The regression component compares three machine learning algorithms to estimate used-car prices. The clustering component applies K-Means, Hierarchical Clustering, and DBSCAN to identify vehicle segments. PCA is used to reduce the dimensionality of the dataset, while PCA and t-SNE visualisations help explore the clustering results.
+
+SHAP is also used to understand how different vehicle characteristics influence the predictions made by the selected regression model.
+
+An interactive Streamlit application brings these components together, allowing users to estimate a vehicle's price, view its assigned market segment, and explore clustering visualisations.
+
+## 2. Problem Statement and Objectives
+
+### Problem Statement
+
+The UK used-car market contains a large number of vehicles with different characteristics and price ranges. Estimating a reasonable selling price can be difficult because vehicle prices depend on several factors, including manufacturing year, mileage, brand, model, engine size, fuel type, and transmission.
+
+Additionally, understanding the different types of vehicles available in the market can help identify meaningful groups of cars based on their characteristics.
+
+This project addresses these challenges using machine learning techniques.
+
+### Objectives
+
+- Analyse and understand the UK used-car market.
+- Clean and preprocess the collected vehicle datasets.
+- Perform exploratory data analysis to identify important patterns and relationships.
+- Develop and compare machine learning regression models for price prediction.
+- Use SHAP to explain the factors influencing model predictions.
+- Apply PCA to reduce the dimensionality of the dataset.
+- Implement and compare K-Means, Hierarchical Clustering, and DBSCAN.
+- Identify and interpret meaningful used-car market segments.
+- Develop an interactive Streamlit application for price prediction and market segment exploration.
+
+## 3. Dataset Description
+
+The project uses 11 datasets containing used-car listings from different vehicle brands.
+
+The original datasets were combined into a single dataset containing **108,540 records**.
+
+The final cleaned dataset contains **106,264 records and 10 columns**.
+
+### Dataset Features
+
+| Feature | Description |
+|---|---|
+| model | Vehicle model |
+| year | Manufacturing year |
+| price | Listed vehicle price (£) |
+| transmission | Transmission type |
+| mileage | Distance travelled |
+| fuelType | Fuel type |
+| tax | Road tax |
+| mpg | Miles per gallon |
+| engineSize | Engine capacity |
+| brand | Vehicle manufacturer |
+
+The target variable for the regression task is `price`.
+
+For clustering, the price and model columns were excluded from the input features. Price was retained for analysing and comparing the resulting segments.
+
+## 4. Data Cleaning and Preprocessing
+
+The initial datasets were combined and inspected to understand their structure, data types, missing values, duplicates, and invalid records.
+
+The following cleaning activities were performed:
+
+- Combined the 11 brand-specific datasets.
+- Removed 2,273 duplicate records.
+- Removed three records containing invalid manufacturing years.
+- Treated zero engine-size values as missing values.
+- Imputed missing engine-size values using brand-level median values, with an overall median fallback.
+- Imputed missing tax and MPG values using model and fuel-type median values, with fallback median values where required.
+- Checked the final dataset for missing values and duplicate records.
+
+After cleaning, the dataset contained 106,264 records with no missing values or duplicate records.
+
+### Preprocessing for Machine Learning
+
+For regression, categorical variables were encoded using OneHotEncoder, while numerical variables were passed through the numerical preprocessing pipeline.
+
+The regression model used the following features:
+
+**Categorical features:** model, transmission, fuelType, brand.
+
+**Numerical features:** year, mileage, tax, mpg, engineSize.
+
+The resulting processed feature matrix contained 216 features.
+
+For clustering, the input consisted of eight features, excluding `price` and `model`. Categorical variables were encoded, and numerical variables were standardised.
+
+The resulting feature matrix contained 25 dimensions before PCA.
+
+## 5. Exploratory Data Analysis (EDA)
+
+Exploratory Data Analysis was performed to understand the distribution of vehicle characteristics and their relationships with selling prices.
+
+### 5.1 Vehicle Distribution
+
+The dataset contained vehicles from 11 manufacturer/model dataset categories.
+
+The most represented categories included:
+
+- Ford: approximately 16.76%
+- Volkswagen: approximately 14.02%
+- Vauxhall: approximately 12.48%
+- Mercedes-Benz: approximately 12.10%
+- BMW: approximately 10.04%
+- Audi: approximately 9.94%
+
+Manual transmission was the most common transmission type, representing approximately 56.32% of the dataset.
+
+Petrol vehicles represented approximately 54.99%, followed by diesel vehicles at approximately 41.74%.
+
+### 5.2 Price Distribution
+
+The overall price statistics were:
+
+| Statistic | Value |
+|---|---:|
+| Mean price | £16,863.10 |
+| Median price | £14,578.50 |
+| Maximum price | £159,999 |
+
+The mean price was higher than the median, indicating a right-skewed price distribution.
+
+### 5.3 Mileage Distribution
+
+The average mileage was approximately 23,219, while the median mileage was approximately 17,515.
+
+The maximum recorded mileage was 323,000.
+
+The difference between the mean and median indicates that some vehicles had considerably higher mileage than the majority of listings.
+
+### 5.4 Relationship Between Features and Price
+
+The correlation analysis identified the following relationships:
+
+| Feature | Correlation with Price |
+|---|---:|
+| Engine Size | +0.64 |
+| Year | +0.50 |
+| Mileage | -0.43 |
+| Tax | +0.31 |
+| MPG | -0.29 |
+
+Engine size and manufacturing year showed positive correlations with price, while mileage showed a negative correlation.
+
+These relationships provide useful insights into the factors associated with used-car prices.
+
+## 6. Regression Modelling and Price Prediction
+
+Three regression algorithms were implemented and evaluated:
+
+1. Decision Tree Regressor
+2. Random Forest Regressor
+3. XGBoost Regressor
+
+The dataset was divided into training and testing sets using an 80:20 split.
+
+- Training records: 85,011
+- Testing records: 21,253
+
+### 6.1 Evaluation Metrics
+
+The models were compared using:
+
+- **R² Score:** Measures how well the model explains variations in the target variable. Higher values indicate better performance.
+- **MAE:** Measures the average absolute difference between actual and predicted prices.
+- **RMSE:** Measures prediction error while giving greater weight to larger errors.
+
+### 6.2 Model Performance
+
+| Model | Test R² | Test MAE | Test RMSE |
+|---|---:|---:|---:|
+| Decision Tree | 0.9386 | £1,422.15 | £2,448.26 |
+| Random Forest | 0.9640 | £1,166.96 | £1,872.79 |
+| XGBoost | 0.9575 | £1,339.11 | £2,036.86 |
+
+The Random Forest model achieved the best overall test performance, with the highest R² score and the lowest MAE and RMSE.
+
+The Decision Tree achieved an almost perfect training score but performed less effectively on the test data, indicating overfitting.
+
+### 6.3 Hyperparameter Tuning
+
+GridSearchCV was used to explore selected hyperparameter combinations for the three models.
+
+The best configurations were:
+
+- Decision Tree: `max_depth=None`, `min_samples_leaf=5`
+- Random Forest: `max_depth=None`, `n_estimators=50`
+- XGBoost: `max_depth=5`, `n_estimators=100`
+
+The tuned Random Forest achieved a test R² of 0.9639, MAE of £1,171.29, and RMSE of £1,877.79.
+
+Since the baseline Random Forest performed slightly better on the test dataset, it was selected as the final regression model.
+
+## 7. SHAP Model Explainability
+
+SHAP (SHapley Additive exPlanations) was used to understand how different features influence the predictions made by the selected Random Forest model.
+
+A TreeExplainer was used to calculate SHAP values.
+
+Due to computational requirements, the global explanation was generated using a sample of 20 test records.
+
+### 7.1 Global Feature Importance
+
+The leading features based on mean absolute SHAP values were:
+
+| Feature | Mean Absolute SHAP Value |
+|---|---:|
+| Transmission - Manual | £3,154.67 |
+| Year | £3,033.47 |
+| Engine Size | £2,685.91 |
+| Mileage | £1,051.25 |
+| MPG | £821.72 |
+| Model - C Class | £393.60 |
+| Brand - Audi | £340.94 |
+| Brand - Vauxhall | £207.18 |
+| Brand - Volkswagen | £129.62 |
+| Brand - Mercedes-Benz | £117.23 |
+
+These values indicate how strongly the corresponding features influenced predictions in the selected sample. They represent average absolute contributions, not guaranteed price increases or decreases.
+
+### 7.2 Individual Prediction Explanation
+
+An individual prediction was also examined.
+
+| Metric | Value |
+|---|---:|
+| Actual Price | £7,990.00 |
+| Predicted Price | £8,022.77 |
+| Absolute Error | £32.77 |
+| Base Value | £16,853.89 |
+
+The predicted price was close to the actual price, with an absolute error of approximately £32.77.
+
+The SHAP explanation showed how individual vehicle characteristics moved the prediction away from the model's base value.
+
+The global SHAP analysis is based on a small sample and should therefore be interpreted as an illustrative explanation rather than a definitive ranking for the entire dataset.
+
+## 8. Principal Component Analysis (PCA)
+
+PCA was applied to reduce the dimensionality of the processed clustering dataset.
+
+The original clustering feature matrix contained 25 dimensions.
+
+PCA was used to identify combinations of features that captured the greatest amount of variation in the dataset.
+
+### 8.1 Explained Variance
+
+The first nine principal components explained approximately 90.01% of the total variance.
+
+| Component | Explained Variance |
+|---|---:|
+| PC1 | 29.42% |
+| PC2 | 22.45% |
+| PC3 | 14.95% |
+| PC4 | 7.67% |
+| PC5 | 4.13% |
+| PC6 | 3.35% |
+| PC7 | 3.12% |
+| PC8 | 2.79% |
+| PC9 | 2.14% |
+| **Cumulative** | **90.01%** |
+
+Therefore, nine principal components were selected, reducing the feature space from 25 dimensions to nine while retaining approximately 90% of the original variance.
+
+### 8.2 Principal Component Interpretation
+
+The loading analysis helped identify which original features contributed most strongly to each principal component.
+
+Some notable observations included:
+
+- PC1 was strongly associated with mileage, year, tax, and MPG.
+- PC2 was strongly associated with engine size.
+- PC3 showed contributions from MPG, engine size, manufacturing year, and petrol fuel type.
+- PC4 was strongly associated with tax and MPG.
+- PC7 mainly distinguished semi-automatic and automatic transmission categories.
+
+These components represent combinations of original features rather than individual vehicle characteristics.
+
+## 9. Clustering Analysis
+
+Three clustering algorithms were implemented to identify groups of vehicles with similar characteristics.
+
+The clustering algorithms were applied to the PCA-transformed feature space.
+
+### 9.1 K-Means Clustering
+
+The Elbow Method and Silhouette Score were used to investigate suitable cluster counts.
+
+The silhouette scores for different values of K were:
+
+| Number of Clusters | Silhouette Score |
+|---|---:|
+| 2 | 0.2819 |
+| 3 | 0.2323 |
+| 4 | 0.2580 |
+| 5 | 0.2496 |
+| 6 | 0.2574 |
+| 7 | 0.2368 |
+| 8 | 0.2579 |
+
+Although K=2 achieved the highest silhouette score, K=4 was selected as a practical balance between cluster separation and useful market segmentation.
+
+The final K-Means model was fitted on the full dataset with four clusters.
+
+### 9.2 Hierarchical Clustering
+
+Agglomerative Hierarchical Clustering was implemented using Ward linkage and four clusters.
+
+The algorithm was evaluated on a 10,000-record sample due to computational requirements.
+
+### 9.3 DBSCAN
+
+DBSCAN was implemented to identify dense groups of vehicles and detect observations that did not belong to sufficiently dense regions.
+
+Different epsilon values were explored, and an epsilon value of 1.2 was selected for the final sample-based evaluation.
+
+DBSCAN also identified noise observations, labelled as -1.
+
+### 9.4 Clustering Performance Comparison
+
+For a consistent comparison, all three algorithms were evaluated on the same 5,000-record PCA sample.
+
+| Algorithm | Silhouette Score |
+|---|---:|
+| K-Means | 0.2599 |
+| Hierarchical | 0.2443 |
+| DBSCAN | 0.1322 |
+
+The DBSCAN score was calculated after excluding noise observations.
+
+K-Means achieved the highest silhouette score among the three algorithms.
+
+The scores indicate moderate cluster separation, so the resulting segments should be interpreted as useful market groupings rather than perfectly separated categories.
+
+### 9.5 PCA and t-SNE Visualisation
+
+PCA and t-SNE were used to visualise clustering results in two dimensions.
+
+The Streamlit application allows users to select:
+
+- PCA or t-SNE visualisation.
+- K-Means, Hierarchical, or DBSCAN clustering.
+
+This provides six combinations for exploring the clustering results interactively.
+
+## 10. Final Market Segments
+
+K-Means with four clusters was selected as the final segmentation model.
+
+The following business-oriented segment names were assigned based on the observed vehicle characteristics and price distributions.
+
+### Segment 0 — Modern Mid-Range Cars
+
+- Number of vehicles: 41,408
+- Dataset share: 38.97%
+- Median price: £13,000
+- Median year: 2018
+- Median mileage: 12,078.5
+- Median engine size: 1.4L
+- Median MPG: 52.3
+
+This is the largest segment and represents relatively modern vehicles with lower mileage and moderate market prices.
+
+### Segment 1 — Older High-Mileage Cars
+
+- Number of vehicles: 9,786
+- Dataset share: 9.21%
+- Median price: £10,339
+- Median year: 2014
+- Median mileage: 55,173.5
+- Median engine size: 2.0L
+- Median MPG: 51.4
+
+This segment contains older vehicles with substantially higher mileage than the other groups.
+
+### Segment 2 — Fuel-Efficient Affordable Cars
+
+- Number of vehicles: 24,780
+- Dataset share: 23.32%
+- Median price: £10,398
+- Median year: 2016
+- Median mileage: 31,453
+- Median engine size: 1.5L
+- Median MPG: 65.7
+
+This segment contains relatively affordable vehicles with smaller engines and higher fuel efficiency.
+
+### Segment 3 — Premium-Priced Modern Cars
+
+- Number of vehicles: 30,290
+- Dataset share: 28.50%
+- Median price: £24,750
+- Median year: 2019
+- Median mileage: 10,390
+- Median engine size: 2.0L
+- Median MPG: 50.4
+
+This segment contains newer, lower-mileage vehicles with significantly higher median prices than the overall market.
+
+The term premium-priced refers to their observed market prices and does not imply a separate assessment of vehicle quality.
+
+## 11. Streamlit Application
+
+An interactive web application was developed using Streamlit to demonstrate the practical use of the trained machine learning models.
+
+### 11.1 Vehicle Price Prediction
+
+Users can enter the following vehicle details:
+
+- Brand
+- Model
+- Manufacturing year
+- Mileage
+- Transmission
+- Fuel type
+- Road tax
+- MPG
+- Engine size
+
+After submitting the details, the application uses the trained Random Forest model to estimate the vehicle's price.
+
+### 11.2 Market Segment Assignment
+
+The application also assigns the entered vehicle to one of the four K-Means market segments.
+
+The input is transformed using the saved clustering preprocessing pipeline and PCA model before the trained K-Means model predicts its cluster.
+
+The application then displays the corresponding segment name and profile.
+
+### 11.3 Interactive Clustering Visualisation
+
+The application includes an interactive visualisation section with two selectors:
+
+- Visualisation method: PCA or t-SNE.
+- Clustering algorithm: K-Means, Hierarchical, or DBSCAN.
+
+Plotly is used to display the resulting two-dimensional scatter plots, with points coloured according to their cluster labels.
+
+This allows users to explore the different clustering approaches without rerunning the training process.
+
+## 12. Conclusion
+
+AutoScope demonstrates how machine learning can be applied to analyse the UK used-car market, estimate vehicle prices, and identify groups of vehicles with similar characteristics.
+
+The Random Forest Regressor achieved the best baseline regression performance, with a test R² score of 0.9640 and an MAE of approximately £1,166.96.
+
+SHAP provided additional insight into how vehicle characteristics influenced individual model predictions.
+
+PCA reduced the clustering feature space from 25 dimensions to nine while retaining approximately 90.01% of the variance.
+
+Among the three clustering algorithms, K-Means achieved the highest silhouette score in the consistent sample-based comparison and was selected for the final four-segment market analysis.
+
+The resulting segments highlighted differences in vehicle age, mileage, engine size, fuel efficiency, and market price.
+
+Finally, the Streamlit application integrated price prediction, market segment assignment, and interactive clustering visualisation into a single interface.
+
+Overall, the project demonstrates a complete machine learning workflow, from data preparation and exploratory analysis to model development, interpretation, clustering, and application deployment.
+
+## 13. Limitations
+
+- The dataset represents historical used-car listings and may not reflect current market prices.
+- Model predictions depend on the quality and coverage of the available dataset.
+- The SHAP global explanation used a small sample of 20 test records due to computational constraints.
+- Clustering silhouette scores were relatively modest, indicating some overlap between market segments.
+- Hierarchical Clustering and DBSCAN were evaluated on samples because of computational requirements.
+- The application provides estimated prices based on learned historical patterns and should not be treated as a guaranteed selling price.
+
+## 14. Future Scope
+
+Possible future improvements include:
+
+- Updating the dataset with more recent used-car listings.
+- Evaluating model performance on newly collected market data.
+- Exploring additional clustering configurations and feature representations.
+- Improving the user experience and expanding the application with additional market analysis features.
+- Deploying the application to a publicly accessible hosting platform.
